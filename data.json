@@ -1,0 +1,31 @@
+{
+  "users": [
+    { "id": "u1", "username": "admin", "pass": "med123", "name": "Owner (Admin)", "role": "Admin" },
+    { "id": "u2", "username": "staff", "pass": "staff123", "name": "Store Staff", "role": "Staff" }
+  ],
+  "customers": [
+    {
+      "id": "c1",
+      "name": "Ramesh Kumar",
+      "mobile": "9777367824",
+      "medicine": "Metformin 500mg / Telma 40",
+      "type": "Monthly Refill",
+      "lastVisit": "2026-12-01",
+      "nextRefillDate": "2026-12-31",
+      "amount": 450,
+      "notes": "Regular BP & Sugar customer"
+    },
+    {
+      "id": "c2",
+      "name": "Sita Devi",
+      "mobile": "9348720486",
+      "medicine": "Thyronorm 50mcg",
+      "type": "Monthly Refill",
+      "lastVisit": "2026-12-05",
+      "nextRefillDate": "2026-12-20",
+      "amount": 220,
+      "notes": "Remind 2 days before"
+    }
+  ],
+  "payments": {}
+}
