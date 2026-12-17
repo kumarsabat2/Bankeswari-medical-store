@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MAA BANKESWARI MEDICAL STORE — Gunupur | Customer & Refill Dashboard</title>
+  <!-- Load Inter font for clean legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================================
+       THEME TOKENS — Inspired by Maa Bankeswari Medical Store signboard
+       Deep Medical Teal/Navy + Bright Cyan Blue + Emerald Green + Red Cross
+       ===================================================================== */
+    :root {
+      --bg: #071521;
+      --bg-2: #0b1e2d;
+      --card: #0f293a;
+      --card-2: #14354b;
+      --border: rgba(14, 165, 233, 0.28);
+      --border-soft: rgba(148, 163, 184, 0.18);
+      --cyan: #0ea5e9;
+      --cyan-dark: #0284c7;
+      --green: #10b981;
+      --green-dark: #059669;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(14, 165, 233, 0.18), transparent 36%),
+        radial-gradient(circle at 90% 12%, rgba(16, 185, 129, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(14, 165, 233, 0.10), transparent 45%),
+        linear-gradient(180deg, var(--bg) 0%, #051019 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Medical subtle grid pattern overlay */
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(14, 165, 233, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* =====================================================================
+       BUTTONS & INPUTS
+       ===================================================================== */
+    .form-group { margin-bottom: 13px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .input, select.input, textarea.input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(7, 21, 33, 0.88);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-weight: 700;
+      font-size: 13.5px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s, background 0.2s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+      color: #04131d;
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.32);
+    }
+    .btn-cyan { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; }
+    .btn-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.42); }
+    .btn-red { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.38); }
+    .btn-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.42); }
+    .btn-ghost { background: rgba(148, 163, 184, 0.12); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.24); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    /* =====================================================================
+       LOGIN SCREEN
+       ===================================================================== */
+    #loginScreen {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(165deg, rgba(15, 41, 58, 0.96), rgba(7, 21, 33, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(14, 165, 233, 0.12);
+    }
+
+    .login-hero-photo {
+      position: relative;
+      width: 100%;
+      height: 195px;
+      background: linear-gradient(135deg, #0b3c5d, #0f766e);
+      overflow: hidden;
+    }
+
+    .login-hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .login-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 21, 33, 0.15) 0%, rgba(7, 21, 33, 0.88) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px 18px;
+    }
+
+    .med-cross-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      backdrop-filter: blur(6px);
+    }
+
+    .cross-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .login-body { padding: 20px 22px 24px; }
+
+    .store-odia {
+      font-size: 14px;
+      color: #7dd3fc;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
+    .store-title {
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.25;
+    }
+
+    .store-meta {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 5px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .store-meta a {
+      color: #6ee7b7;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .login-error {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .login-footer-links {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 4px 0;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* =====================================================================
+       MAIN DASHBOARD SHELL
+       ===================================================================== */
+    #appScreen {
+      position: relative;
+      z-index: 2;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 14px 52px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: linear-gradient(125deg, rgba(15, 41, 58, 0.96), rgba(11, 30, 45, 0.96));
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      margin-bottom: 14px;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 240px;
+    }
+
+    .store-thumb {
+      width: 60px;
+      height: 52px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(14, 165, 233, 0.5);
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .store-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .topbar-brand h2 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .topbar-brand .odia-sub {
+      font-size: 12px;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
+    .topbar-brand .addr-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .topbar-brand .addr-sub a { color: #6ee7b7; text-decoration: none; font-weight: 600; }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .chip-user {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: rgba(14, 165, 233, 0.4);
+      color: #bae6fd;
+    }
+
+    .chip-sync {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+      cursor: pointer;
+    }
+
+    .chip-sync.local {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
+    .chip-date {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+    }
+
+    /* Banner */
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.14), rgba(16, 185, 129, 0.14));
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-card {
+      background: linear-gradient(160deg, var(--card), #0b1e2d);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "+";
+      position: absolute;
+      right: 12px;
+      top: 4px;
+      font-size: 28px;
+      font-weight: 800;
+      opacity: 0.08;
+      color: var(--cyan);
+    }
+
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 6px; }
+    .kpi-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 4px; opacity: 0.85; }
+
+    .text-cyan { color: #38bdf8; }
+    .text-green { color: #34d399; }
+    .text-amber { color: #fbbf24; }
+    .text-red { color: #f87171; }
+
+    /* Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 8px 0 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .tally-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .tally-card {
+      background: rgba(7, 21, 33, 0.55);
+      border: 1px solid rgba(14, 165, 233, 0.22);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Controls & Filters */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .controls-bar .input { flex: 1 1 220px; }
+    .controls-bar select.input { flex: 0 0 190px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      vertical-align: top;
+    }
+
+    th {
+      color: #7dd3fc;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(7, 21, 33, 0.55);
+    }
+
+    .med-notes {
+      font-size: 12px;
+      color: #e2e8f0;
+      background: rgba(14, 165, 233, 0.1);
+      border-left: 3px solid var(--cyan);
+      padding: 5px 8px;
+      border-radius: 6px;
+      margin-top: 4px;
+      max-width: 260px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-paid { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .pill-pending { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .pill-due { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+    .action-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 12, 20, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: #0f293a;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 { font-size: 16.5px; font-weight: 800; color: #7dd3fc; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(7, 21, 33, 0.5);
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: rgba(14, 165, 233, 0.2);
+      border-color: var(--cyan);
+      color: #7dd3fc;
+    }
+
+    .team-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(7, 21, 33, 0.45);
+      border: 1px solid var(--border-soft);
+    }
+    @media (max-width: 560px) { .team-row { grid-template-columns: 1fr; } }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 24px;
+      line-height: 1.6;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #10b981;
+      color: #042419;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-pattern"></div>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <section id="loginScreen">
+    <div class="login-card">
+      <div class="login-hero-photo">
+        <!-- Storefront photo with graceful SVG fallback if image file is moved -->
+        <img src="1000450376.jpg" alt="Maa Bankeswari Medical Store, Gunupur"
+             onerror="this.style.display='none'; this.parentElement.classList.add('fallback-hero');" />
+        <div class="login-hero-overlay">
+          <div class="med-cross-badge"><span class="cross-icon">+</span> Pharmacy &amp; Refill Reminder Portal</div>
+          <div style="font-size:12px;color:#e2e8f0;font-weight:600;">Girls High School Chhaka, Gunupur</div>
+        </div>
+      </div>
+
+      <div class="login-body">
+        <div class="store-odia">ମା ବାଙ୍କେଶ୍ବରୀ ମେଡ଼ିକାଲ ଷ୍ଟୋର</div>
+        <h1 class="store-title">MAA BANKESWARI MEDICAL STORE</h1>
+        <div class="store-meta">
+          Girls High School Chhaka, Gunupur<br/>
+          📞 <a href="tel:9777367824">9777367824</a>, <a href="tel:9348720486">9348720486</a>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginUser">Username</label>
+            <input id="loginUser" class="input" type="text" placeholder="Enter your username" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="loginPass">Password</label>
+            <input id="loginPass" class="input" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Sign In to Pharmacy Dashboard →</button>
+          <div id="loginError" class="login-error hidden"></div>
+        </form>
+
+        <div class="login-footer-links">
+          <button type="button" class="link-btn" onclick="openSettingsModal('sync')">⚙ Settings → GitHub Cloud Sync</button>
+          <span style="font-size:11.5px;">Powered by Yukti Lab</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN DASHBOARD ================= -->
+  <main id="appScreen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="store-thumb">
+          <img src="1000450376.jpg" alt="Storefront"
+               onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;font-size:20px;&quot;>✚</span>';" />
+        </div>
+        <div>
+          <div class="odia-sub">ମା ବାଙ୍କେଶ୍ବରୀ ମେଡ଼ିକାଲ ଷ୍ଟୋର</div>
+          <h2>MAA BANKESWARI MEDICAL STORE</h2>
+          <div class="addr-sub">
+            Girls High School Chhaka, Gunupur •
+            <a href="tel:9777367824">9777367824</a>, <a href="tel:9348720486">9348720486</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="chip chip-user" id="activeUserChip">👤 User</span>
+        <button type="button" class="chip chip-sync local" id="syncStatusChip" onclick="handleSyncChipClick()">☁ Local Only</button>
+        <input type="month" id="monthPicker" class="input" style="width:152px;padding:7px 10px;font-size:13px;" title="Select Billing Month" />
+        <span class="chip chip-date" id="todayDateBadge">📅 Today</span>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openSettingsModal('sync')">⚙ Settings</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ CSV</button>
+        <button type="button" class="btn btn-red btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <section class="status-banner">
+      <div>
+        <strong style="color:#7dd3fc;font-size:14px;">💊 Customer Care, Credit (Udhaar) &amp; Refill Reminder Desk</strong>
+        <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">
+          Track regular BP/Diabetes/Thyroid refills, record Cash/UPI/Card bills, and send 1-tap WhatsApp reminders.
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="openCustomerModal()">+ Add New Customer</button>
+      </div>
+    </section>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Registered Customers</div>
+        <div class="kpi-val text-cyan" id="kpiTotal">0</div>
+        <div class="kpi-sub">Active Pharmacy Profiles</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Refill Reminders Due</div>
+        <div class="kpi-val text-amber" id="kpiRefillDue">0</div>
+        <div class="kpi-sub">Today, overdue, or within 3 days</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Collected This Month</div>
+        <div class="kpi-val text-green" id="kpiCollected">₹0</div>
+        <div class="kpi-sub" id="kpiPaidCount">0 bills paid</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pending Credit / Udhaar</div>
+        <div class="kpi-val text-red" id="kpiPending">₹0</div>
+        <div class="kpi-sub" id="kpiPendingCount">0 bills pending</div>
+      </div>
+    </section>
+
+    <!-- PROGRESS BAR & STAFF TALLY -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">📈 Monthly Collection Progress &amp; Staff Tally</div>
+        <span style="font-size:12px;color:var(--muted);" id="progressLabel">0% Collected</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar" style="width:0%;"></div>
+      </div>
+      <div class="tally-grid" id="staffTallyGrid"></div>
+    </section>
+
+    <!-- CUSTOMER & MEDICINE TABLE -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">🧾 Customer Directory, Regular Medicines &amp; Reminders</div>
+        <span style="font-size:12px;color:var(--muted);" id="rowCountLabel">0 customers</span>
+      </div>
+
+      <div class="controls-bar">
+        <input id="searchInput" class="input" type="text" placeholder="Search Name, Mobile, Medicine name, or Address..." oninput="render()" />
+        <select id="statusFilter" class="input" onchange="render()">
+          <option value="all">All Customers</option>
+          <option value="due">Refill Due Soon (≤3 days)</option>
+          <option value="pending">Payment Pending (Udhaar)</option>
+          <option value="paid">Paid This Month</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer &amp; Contact</th>
+              <th>Regular Medicines / Notes</th>
+              <th>Refill Cycle &amp; Dates</th>
+              <th>Bill (₹)</th>
+              <th>Payment Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <strong>MAA BANKESWARI MEDICAL STORE</strong> • Girls High School Chhaka, Gunupur • Powered by <strong>Yukti Lab</strong>
+    </footer>
+  </main>
+
+  <!-- ================= ADD / EDIT CUSTOMER MODAL ================= -->
+  <div id="customerModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="customerModalTitle">Add New Customer</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('customerModal')">✕</button>
+      </div>
+      <form id="customerForm">
+        <input type="hidden" id="editId" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Customer Name *</label>
+            <input id="cName" class="input" required placeholder="e.g. Ramesh Mohanty" />
+          </div>
+          <div class="form-group">
+            <label>Mobile Number (10-digit) *</label>
+            <input id="cMobile" class="input" type="tel" required placeholder="e.g. 9861012345" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Address / Village / Street *</label>
+          <input id="cAddress" class="input" required placeholder="e.g. Near College Road, Gunupur" />
+        </div>
+        <div class="form-group">
+          <label>Regular Medicines / Prescription Notes *</label>
+          <textarea id="cMeds" class="input" rows="2" required placeholder="e.g. BP Tablet - Telma 40, Sugar - Metformin 500mg"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Refill Cycle *</label>
+            <select id="cCycle" class="input" onchange="autoCalcNextRefill()">
+              <option value="Monthly (30 days)">Monthly (30 days)</option>
+              <option value="15 days">15 days</option>
+              <option value="Weekly (7 days)">Weekly (7 days)</option>
+              <option value="One-time">One-time</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Bill Amount (₹) *</label>
+            <input id="cAmount" class="input" type="number" min="0" required placeholder="e.g. 850" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Last Visit / Purchase Date *</label>
+            <input id="cLastVisit" class="input" type="date" required onchange="autoCalcNextRefill()" />
+          </div>
+          <div class="form-group">
+            <label>Next Refill Reminder Date *</label>
+            <input id="cNextRefill" class="input" type="date" required />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('customerModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MARK PAID MODAL ================= -->
+  <div id="payModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Record Payment</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('payModal')">✕</button>
+      </div>
+      <div id="payCustomerInfo" style="margin-bottom:14px;font-size:13.5px;color:#e2e8f0;background:rgba(7,21,33,0.65);padding:12px;border-radius:12px;border:1px solid var(--border-soft);"></div>
+      <div class="form-group">
+        <label>Payment Mode</label>
+        <select id="payMode" class="input">
+          <option value="Cash">💵 Cash</option>
+          <option value="UPI">📱 UPI (PhonePe / GPay)</option>
+          <option value="Card">💳 Card</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('payModal')">Cancel</button>
+        <button type="button" class="btn btn-green" onclick="confirmPayment()">✓ Confirm Paid</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DELETE CONFIRM MODAL ================= -->
+  <div id="deleteModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <h3 style="color:#fca5a5;">Confirm Delete</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('deleteModal')">✕</button>
+      </div>
+      <p id="deleteMsg" style="font-size:13.5px;color:#e2e8f0;margin-bottom:16px;"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('deleteModal')">Cancel</button>
+        <button type="button" class="btn btn-red" onclick="confirmDeleteCustomer()">Delete Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS MODAL (3 TABS) ================= -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>⚙ Settings &amp; Cloud Sync</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabBtnSync" onclick="switchSettingsTab('sync')">☁ GitHub Cloud Sync</button>
+        <button type="button" class="tab-btn hidden" id="tabBtnLogin" onclick="switchSettingsTab('login')">🔑 My Login</button>
+        <button type="button" class="tab-btn hidden" id="tabBtnTeam" onclick="switchSettingsTab('team')">👥 Manage Team</button>
+      </div>
+
+      <!-- TAB 1: GitHub Cloud Sync -->
+      <div id="tabSync">
+        <p style="font-size:12.5px;color:#cbd5e1;margin-bottom:12px;line-height:1.5;">
+          Sync <strong>data.json</strong> across phones using your GitHub Fine-Grained Personal Access Token (with <em>Contents: Read &amp; Write</em> permission). The token is saved privately in this device's browser storage.
+        </p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Repo Owner (GitHub Username)</label>
+            <input id="ghOwner" class="input" placeholder="e.g. kumarsabat2" />
+          </div>
+          <div class="form-group">
+            <label>Repo Name</label>
+            <input id="ghRepo" class="input" placeholder="e.g. maa-bankeswari-medical" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>GitHub Fine-Grained PAT (github_pat_...)</label>
+          <input id="ghToken" class="input" type="password" placeholder="Paste your token here" />
+        </div>
+        <div id="syncInfoMsg" style="font-size:12px;color:#7dd3fc;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="btn btn-red btn-sm" onclick="disconnectGitHub()">Disconnect</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveGitHubConfig()">Save &amp; Sync Now</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: My Login -->
+      <div id="tabLogin" class="hidden">
+        <form id="myLoginForm">
+          <div class="form-group">
+            <label>Display Name</label>
+            <input id="myDisplayName" class="input" required />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>New Username</label>
+              <input id="myUsername" class="input" required />
+            </div>
+            <div class="form-group">
+              <label>New Password</label>
+              <input id="myPassword" class="input" type="password" required />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary btn-sm">Update My Login</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 3: Manage Team (Admin Only) -->
+      <div id="tabTeam" class="hidden">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          Update display names, usernames, or passwords for your pharmacy team.
+        </p>
+        <div id="teamListContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    /* =====================================================================
+       STATE, STORAGE & STARTER SEED DATA
+       ===================================================================== */
+    const STORAGE_KEY = 'mbms_gunupur_db_v1';
+    const SESSION_KEY = 'mbms_gunupur_session_v1';
+    const GH_CFG_KEY  = 'mbms_gunupur_gh_cfg_v1';
+    const GH_FILE     = 'data.json';
+
+    function formatISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function addDaysISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return formatISO(d);
+    }
+
+    function currentMonthStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function buildSeedDB() {
+      const m = currentMonthStr();
+      return {
+        users: [
+          { id: 'u1', username: 'admin', pass: 'med123',   name: 'Store Owner (Admin)', role: 'Admin' },
+          { id: 'u2', username: 'staff', pass: 'staff123', name: 'Pharmacist Staff',    role: 'Staff' }
+        ],
+        customers: [
+          {
+            id: 'c1', name: 'Ramesh Chandra Mohanty', mobile: '9861012301',
+            address: 'Girls High School Road, Gunupur',
+            meds: 'BP: Telma 40mg (1-0-0), Sugar: Metformin 500mg (1-0-1)',
+            cycle: 'Monthly (30 days)', lastVisit: addDaysISO(-29), nextRefill: addDaysISO(1), amount: 850
+          },
+          {
+            id: 'c2', name: 'Sunita Padhi', mobile: '9437012302',
+            address: 'College Chhaka, Gunupur',
+            meds: 'Thyroid: Thyronorm 50mcg (empty stomach), Calcium D3',
+            cycle: 'Monthly (30 days)', lastVisit: addDaysISO(-31), nextRefill: addDaysISO(-1), amount: 420
+          },
+          {
+            id: 'c3', name: 'Bikash Nayak', mobile: '9861012303',
+            address: 'Jagannath Sahi, Gunupur',
+            meds: 'Pediatric: Montair LC Kid, Multivitamin Drops',
+            cycle: '15 days', lastVisit: addDaysISO(-12), nextRefill: addDaysISO(3), amount: 360
+          },
+          {
+            id: 'c4', name: 'Laxmi Narayana Sabat', mobile: '9777012304',
+            address: 'Bypass Road, Gunupur',
+            meds: 'Diabetes: Glimy-M2, Atorva 10mg, Ecosprin 75',
+            cycle: 'Monthly (30 days)', lastVisit: addDaysISO(-8), nextRefill: addDaysISO(22), amount: 1120
+          },
+          {
+            id: 'c5', name: 'Pratima Behera', mobile: '9438012305',
+            address: 'Main Road, Gunupur',
+            meds: 'Vitamin B12, Shelcal 500, Joint Pain Gel',
+            cycle: 'Weekly (7 days)', lastVisit: addDaysISO(-7), nextRefill: addDaysISO(0), amount: 290
+          },
+          {
+            id: 'c6', name: 'Gopal Krishna Patro', mobile: '9861012306',
+            address: 'Old Bus Stand, Gunupur',
+            meds: 'BP: Amlong 5mg, Pantop D',
+            cycle: 'Monthly (30 days)', lastVisit: addDaysISO(-15), nextRefill: addDaysISO(15), amount: 540
+          }
+        ],
+        payments: {
+          [m]: {
+            c4: { mode: 'UPI',  by: 'Store Owner (Admin)', at: new Date().toISOString(), amount: 1120 },
+            c6: { mode: 'Cash', by: 'Pharmacist Staff',    at: new Date().toISOString(), amount: 540 }
+          }
+        }
+      };
+    }
+
+    function loadLocalDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.customers) && Array.isArray(parsed.users)) {
+            return parsed;
+          }
+        } catch (e) {}
+      }
+      const seed = buildSeedDB();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    let db = loadLocalDB();
+    let activeUser = null;
+    let payTargetId = null;
+    let deleteTargetId = null;
+    let ghSha = null;
+
+    function getGhCfg() {
+      try {
+        return JSON.parse(localStorage.getItem(GH_CFG_KEY) || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLocalDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isError ? '#ef4444' : '#10b981';
+      t.style.color = isError ? '#fff' : '#042419';
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function updateSyncChip(state, label) {
+      const chip = document.getElementById('syncStatusChip');
+      if (!chip) return;
+      chip.className = 'chip chip-sync' + (state === 'local' ? ' local' : '');
+      chip.textContent = label;
+    }
+
+    /* =====================================================================
+       GITHUB CLOUD SYNC (data.json)
+       ===================================================================== */
+    async function syncFromGitHub(silent = false) {
+      const cfg = getGhCfg();
+      if (!cfg || !cfg.token || !cfg.owner || !cfg.repo) {
+        updateSyncChip('local', '☁ Local Only');
+        return false;
+      }
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${GH_FILE}`,
+          {
+            headers: {
+              'Authorization': `Bearer ${cfg.token}`,
+              'Accept': 'application/vnd.github+json'
+            },
+            cache: 'no-store'
+          }
+        );
+        if (res.status === 404) {
+          // File doesn't exist yet; create it from current local db
+          return await pushToGitHub('Initialize Maa Bankeswari Medical Store data.json');
+        }
+        if (!res.ok) throw new Error('GitHub read failed (' + res.status + ')');
+        const json = await res.json();
+        ghSha = json.sha;
+        const decoded = decodeURIComponent(escape(atob(json.content.replace(/\n/g, ''))));
+        const remoteDb = JSON.parse(decoded);
+        if (remoteDb && Array.isArray(remoteDb.customers) && Array.isArray(remoteDb.users)) {
+          db = remoteDb;
+          saveLocalDB();
+          updateSyncChip('synced', '☁ Synced ✓');
+          if (!document.getElementById('appScreen').classList.contains('hidden')) render();
+          if (!silent) showToast('Synced latest data from GitHub ✓');
+        }
+        return true;
+      } catch (err) {
+        updateSyncChip('local', '⚠ Sync Error');
+        if (!silent) showToast('GitHub Sync error: ' + err.message, true);
+        return false;
+      }
+    }
+
+    async function pushToGitHub(commitMsg = 'Update medical store data') {
+      saveLocalDB();
+      const cfg = getGhCfg();
+      if (!cfg || !cfg.token || !cfg.owner || !cfg.repo) {
+        updateSyncChip('local', '☁ Local Only');
+        return false;
+      }
+      try {
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(db, null, 2))));
+        const body = { message: commitMsg, content: encoded };
+        if (ghSha) body.sha = ghSha;
+        const res = await fetch(
+          `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${GH_FILE}`,
+          {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${cfg.token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          }
+        );
+        if (!res.ok) throw new Error('GitHub save failed (' + res.status + ')');
+        const result = await res.json();
+        ghSha = result.content.sha;
+        updateSyncChip('synced', '☁ Synced ✓');
+        return true;
+      } catch (err) {
+        updateSyncChip('local', '⚠ Sync Conflict');
+        showToast('Saved locally; GitHub push failed', true);
+        return false;
+      }
+    }
+
+    function handleSyncChipClick() {
+      const cfg = getGhCfg();
+      if (cfg && cfg.token && cfg.owner && cfg.repo) {
+        syncFromGitHub(false);
+      } else {
+        openSettingsModal('sync');
+      }
+    }
+
+    // Auto-sync every 30 seconds while dashboard is open and no modal is open
+    setInterval(() => {
+      const cfg = getGhCfg();
+      if (cfg && cfg.token && activeUser && !document.hidden) {
+        const anyModalOpen = ['customerModal', 'payModal', 'deleteModal', 'settingsModal'].some(
+          id => !document.getElementById(id).classList.contains('hidden')
+        );
+        if (!anyModalOpen) syncFromGitHub(true);
+      }
+    }, 30000);
+
+    // Auto-sync immediately when switching back to the tab
+    document.addEventListener('visibilitychange', () => {
+      const cfg = getGhCfg();
+      if (!document.hidden && cfg && cfg.token && activeUser) {
+        syncFromGitHub(true);
+      }
+    });
+
+    /* =====================================================================
+       AUTHENTICATION
+       ===================================================================== */
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim().toLowerCase();
+      const p = document.getElementById('loginPass').value;
+      const err = document.getElementById('loginError');
+      const found = db.users.find(x => x.username.toLowerCase() === u && x.pass === p);
+      if (found) {
+        activeUser = { ...found };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(activeUser));
+        err.classList.add('hidden');
+        showApp();
+      } else {
+        err.textContent = 'Invalid username or password. Please check and try again.';
+        err.classList.remove('hidden');
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      activeUser = null;
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function showApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('activeUserChip').textContent = `👤 ${activeUser.name} (${activeUser.role})`;
+      document.getElementById('monthPicker').value = currentMonthStr();
+      document.getElementById('todayDateBadge').textContent = '📅 ' + new Date().toLocaleDateString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      });
+      const cfg = getGhCfg();
+      if (cfg && cfg.token && cfg.owner && cfg.repo) {
+        syncFromGitHub(true);
+      } else {
+        updateSyncChip('local', '☁ Local Only');
+      }
+      render();
+    }
+
+    document.getElementById('monthPicker').addEventListener('change', render);
+
+    /* =====================================================================
+       DASHBOARD RENDERING
+       ===================================================================== */
+    function daysUntil(dateStr) {
+      if (!dateStr) return 999;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function render() {
+      const month = document.getElementById('monthPicker').value || currentMonthStr();
+      const monthPays = (db.payments && db.payments[month]) ? db.payments[month] : {};
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filter = document.getElementById('statusFilter').value;
+
+      let totalCustomers = db.customers.length;
+      let refillDueCount = 0;
+      let collected = 0;
+      let paidCount = 0;
+      let totalBilled = 0;
+      const tally = {};
+      db.users.forEach(u => { tally[u.name] = { cash: 0, upi: 0, card: 0, count: 0 }; });
+
+      db.customers.forEach(c => {
+        const amt = Number(c.amount) || 0;
+        totalBilled += amt;
+        const dLeft = daysUntil(c.nextRefill);
+        if (c.cycle !== 'One-time' && dLeft <= 3) refillDueCount++;
+
+        const p = monthPays[c.id];
+        if (p) {
+          paidCount++;
+          const paidAmt = Number(p.amount ?? amt);
+          collected += paidAmt;
+          if (!tally[p.by]) tally[p.by] = { cash: 0, upi: 0, card: 0, count: 0 };
+          tally[p.by].count++;
+          if (p.mode === 'UPI') tally[p.by].upi += paidAmt;
+          else if (p.mode === 'Card') tally[p.by].card += paidAmt;
+          else tally[p.by].cash += paidAmt;
+        }
+      });
+
+      const pending = Math.max(0, totalBilled - collected);
+      const pendingCount = totalCustomers - paidCount;
+      const rate = totalBilled > 0 ? Math.round((collected / totalBilled) * 100) : 0;
+
+      document.getElementById('kpiTotal').textContent = totalCustomers;
+      document.getElementById('kpiRefillDue').textContent = refillDueCount;
+      document.getElementById('kpiCollected').textContent = `₹${collected.toLocaleString('en-IN')}`;
+      document.getElementById('kpiPaidCount').textContent = `${paidCount} bills paid`;
+      document.getElementById('kpiPending').textContent = `₹${pending.toLocaleString('en-IN')}`;
+      document.getElementById('kpiPendingCount').textContent = `${pendingCount} bills pending`;
+      document.getElementById('progressBar').style.width = `${rate}%`;
+      document.getElementById('progressLabel').textContent = `${paidCount} / ${totalCustomers} Paid (${rate}%)`;
+
+      document.getElementById('staffTallyGrid').innerHTML = Object.entries(tally).map(([name, info]) => `
+        <div class="tally-card">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;color:#e2e8f0;">${name}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">
+              ${info.count} bills • Cash ₹${info.cash} • UPI ₹${info.upi}${info.card ? ' • Card ₹' + info.card : ''}
+            </div>
+          </div>
+          <div style="font-weight:800;font-size:16px;color:#6ee7b7;">₹${(info.cash + info.upi + info.card).toLocaleString('en-IN')}</div>
+        </div>
+      `).join('');
+
+      const rows = db.customers.filter(c => {
+        const isPaid = Boolean(monthPays[c.id]);
+        const dLeft = daysUntil(c.nextRefill);
+        const isDueSoon = c.cycle !== 'One-time' && dLeft <= 3;
+
+        if (filter === 'due' && !isDueSoon) return false;
+        if (filter === 'pending' && isPaid) return false;
+        if (filter === 'paid' && !isPaid) return false;
+        if (search) {
+          const blob = `${c.name} ${c.mobile} ${c.address} ${c.meds} ${c.cycle}`.toLowerCase();
+          if (!blob.includes(search)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('rowCountLabel').textContent = `${rows.length} shown`;
+      const tbody = document.getElementById('customerTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:26px;">No matching customers found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(c => {
+        const p = monthPays[c.id];
+        const dLeft = daysUntil(c.nextRefill);
+        let refillBadge = '';
+        if (c.cycle !== 'One-time') {
+          if (dLeft < 0) refillBadge = `<span class="status-pill pill-pending">Overdue (${Math.abs(dLeft)}d)</span>`;
+          else if (dLeft === 0) refillBadge = `<span class="status-pill pill-due">Due Today</span>`;
+          else if (dLeft <= 3) refillBadge = `<span class="status-pill pill-due">Due in ${dLeft}d</span>`;
+        }
+
+        // Pre-filled WhatsApp message
+        const cleanPhone = String(c.mobile || '').replace(/\D/g, '').slice(-10);
+        let waMsg = '';
+        if (p) {
+          waMsg = `Namaskar ${c.name}, thank you for your payment of Rs.${c.amount} (${p.mode}) at Maa Bankeswari Medical Store, Girls High School Chhaka, Gunupur (9777367824, 9348720486). Next refill: ${c.nextRefill}. Wishing you good health!`;
+        } else if (c.cycle !== 'One-time' && dLeft <= 3) {
+          waMsg = `Namaskar ${c.name}, gentle medicine refill reminder from Maa Bankeswari Medical Store, Girls High School Chhaka, Gunupur. Your regular medicines (${c.meds}) are due on ${c.nextRefill}. Call us to keep them ready: 9777367824, 9348720486.`;
+        } else {
+          waMsg = `Namaskar ${c.name}, friendly reminder regarding your pending bill of Rs.${c.amount} for ${month} at Maa Bankeswari Medical Store, Girls High School Chhaka, Gunupur. Contact: 9777367824, 9348720486.`;
+        }
+        const waUrl = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(waMsg)}`;
+        const timeStr = p ? new Date(p.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+        return `
+          <tr>
+            <td>
+              <strong style="color:#fff;">${c.name}</strong><br/>
+              <a href="tel:${cleanPhone}" style="color:#6ee7b7;font-size:12px;text-decoration:none;font-weight:600;">📞 ${c.mobile}</a><br/>
+              <span style="color:var(--muted);font-size:11.5px;">📍 ${c.address}</span>
+            </td>
+            <td>
+              <div class="med-notes">${c.meds}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;color:#bae6fd;font-size:12px;">${c.cycle}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Last: ${c.lastVisit}</div>
+              <div style="font-size:11.5px;color:#e2e8f0;margin-top:2px;">Next: <strong>${c.nextRefill}</strong></div>
+              <div style="margin-top:4px;">${refillBadge}</div>
+            </td>
+            <td><strong style="font-size:14px;color:#fde68a;">₹${Number(c.amount).toLocaleString('en-IN')}</strong></td>
+            <td>
+              ${p
+                ? `<span class="status-pill pill-paid">✓ Paid (${p.mode})</span><div style="font-size:11px;color:var(--muted);margin-top:4px;">${p.by}<br/>${timeStr}</div>`
+                : `<span class="status-pill pill-pending">⏳ Udhaar / Pending</span>`}
+            </td>
+            <td>
+              <div class="action-group">
+                ${p
+                  ? `<button type="button" class="btn btn-ghost btn-sm" onclick="undoPay('${c.id}')">Undo</button>`
+                  : `<button type="button" class="btn btn-green btn-sm" onclick="openPayModal('${c.id}')">Mark Paid</button>`}
+                <a class="btn btn-cyan btn-sm" target="_blank" rel="noopener" href="${waUrl}">WhatsApp Remind</a>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="openCustomerModal('${c.id}')">Edit</button>
+                <button type="button" class="btn btn-red btn-sm" onclick="askDeleteCustomer('${c.id}')">Del</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
+       MODAL HELPERS
+       ===================================================================== */
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    /* =====================================================================
+       CUSTOMER CRUD
+       ===================================================================== */
+    function autoCalcNextRefill() {
+      const last = document.getElementById('cLastVisit').value;
+      const cycle = document.getElementById('cCycle').value;
+      if (!last) return;
+      const d = new Date(last + 'T00:00:00');
+      if (cycle.includes('30')) d.setDate(d.getDate() + 30);
+      else if (cycle.includes('15')) d.setDate(d.getDate() + 15);
+      else if (cycle.includes('7')) d.setDate(d.getDate() + 7);
+      document.getElementById('cNextRefill').value = formatISO(d);
+    }
+
+    function openCustomerModal(id = null) {
+      document.getElementById('customerForm').reset();
+      document.getElementById('editId').value = id || '';
+      if (id) {
+        const c = db.customers.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById('customerModalTitle').textContent = 'Edit Customer & Refill';
+        document.getElementById('cName').value = c.name;
+        document.getElementById('cMobile').value = c.mobile;
+        document.getElementById('cAddress').value = c.address;
+        document.getElementById('cMeds').value = c.meds;
+        document.getElementById('cCycle').value = c.cycle;
+        document.getElementById('cAmount').value = c.amount;
+        document.getElementById('cLastVisit').value = c.lastVisit;
+        document.getElementById('cNextRefill').value = c.nextRefill;
+      } else {
+        document.getElementById('customerModalTitle').textContent = 'Add New Customer';
+        document.getElementById('cLastVisit').value = formatISO(new Date());
+        autoCalcNextRefill();
+      }
+      document.getElementById('customerModal').classList.remove('hidden');
+    }
+
+    document.getElementById('customerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const obj = {
+        id: id || 'c_' + Date.now(),
+        name: document.getElementById('cName').value.trim(),
+        mobile: document.getElementById('cMobile').value.trim(),
+        address: document.getElementById('cAddress').value.trim(),
+        meds: document.getElementById('cMeds').value.trim(),
+        cycle: document.getElementById('cCycle').value,
+        amount: Number(document.getElementById('cAmount').value) || 0,
+        lastVisit: document.getElementById('cLastVisit').value,
+        nextRefill: document.getElementById('cNextRefill').value
+      };
+      if (id) {
+        const idx = db.customers.findIndex(x => x.id === id);
+        if (idx >= 0) db.customers[idx] = obj;
+        showToast('Customer updated ✓');
+      } else {
+        db.customers.unshift(obj);
+        showToast('New customer added ✓');
+      }
+      closeModal('customerModal');
+      render();
+      await pushToGitHub(`${id ? 'Update' : 'Add'} customer ${obj.name}`);
+    });
+
+    function askDeleteCustomer(id) {
+      const c = db.customers.find(x => x.id === id);
+      if (!c) return;
+      deleteTargetId = id;
+      document.getElementById('deleteMsg').textContent = `Are you sure you want to remove "${c.name}" from the pharmacy register?`;
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    async function confirmDeleteCustomer() {
+      if (!deleteTargetId) return;
+      db.customers = db.customers.filter(x => x.id !== deleteTargetId);
+      deleteTargetId = null;
+      closeModal('deleteModal');
+      render();
+      showToast('Customer deleted');
+      await pushToGitHub('Delete customer record');
+    }
+
+    /* =====================================================================
+       PAYMENTS
+       ===================================================================== */
+    function openPayModal(id) {
+      const c = db.customers.find(x => x.id === id);
+      if (!c) return;
+      payTargetId = id;
+      document.getElementById('payCustomerInfo').innerHTML =
+        `<strong>${c.name}</strong> • 📞 ${c.mobile}<br/>Medicines: <span style="color:#7dd3fc;">${c.meds}</span><br/>Bill Amount: <strong style="color:#fde68a;">₹${c.amount}</strong><br/>Staff: <strong>${activeUser.name}</strong>`;
+      document.getElementById('payModal').classList.remove('hidden');
+    }
+
+    async function confirmPayment() {
+      if (!payTargetId) return;
+      const month = document.getElementById('monthPicker').value || currentMonthStr();
+      const c = db.customers.find(x => x.id === payTargetId);
+      const mode = document.getElementById('payMode').value;
+      if (!db.payments) db.payments = {};
+      if (!db.payments[month]) db.payments[month] = {};
+      db.payments[month][payTargetId] = {
+        mode,
+        by: activeUser.name,
+        at: new Date().toISOString(),
+        amount: Number(c.amount) || 0
+      };
+      closeModal('payModal');
+      render();
+      showToast(`Marked ${c.name} as Paid (${mode}) ✓`);
+      await pushToGitHub(`Payment recorded for ${c.name} (${mode})`);
+    }
+
+    async function undoPay(id) {
+      const month = document.getElementById('monthPicker').value || currentMonthStr();
+      if (db.payments && db.payments[month] && db.payments[month][id]) {
+        delete db.payments[month][id];
+        render();
+        showToast('Payment reverted to Pending');
+        await pushToGitHub('Undo payment record');
+      }
+    }
+
+    /* =====================================================================
+       SETTINGS MODAL (SYNC, MY LOGIN, MANAGE TEAM)
+       ===================================================================== */
+    function openSettingsModal(defaultTab = 'sync') {
+      const cfg = getGhCfg() || {};
+      document.getElementById('ghOwner').value = cfg.owner || '';
+      document.getElementById('ghRepo').value  = cfg.repo  || '';
+      document.getElementById('ghToken').value = cfg.token || '';
+      document.getElementById('syncInfoMsg').textContent = cfg.token ? 'Status: Configured on this device.' : 'Status: Running in Local Only mode.';
+
+      const loggedIn = Boolean(activeUser);
+      document.getElementById('tabBtnLogin').classList.toggle('hidden', !loggedIn);
+      document.getElementById('tabBtnTeam').classList.toggle('hidden', !(loggedIn && activeUser.role === 'Admin'));
+
+      if (loggedIn) {
+        document.getElementById('myDisplayName').value = activeUser.name;
+        document.getElementById('myUsername').value    = activeUser.username;
+        document.getElementById('myPassword').value    = activeUser.pass;
+        renderTeamList();
+      }
+
+      switchSettingsTab(defaultTab);
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function switchSettingsTab(tab) {
+      ['sync', 'login', 'team'].forEach(t => {
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      });
+    }
+
+    async function saveGitHubConfig() {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo  = document.getElementById('ghRepo').value.trim();
+      const token = document.getElementById('ghToken').value.trim();
+      if (!owner || !repo || !token) {
+        showToast('Please enter Repo Owner, Repo Name, and Token', true);
+        return;
+      }
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify({ owner, repo, token }));
+      document.getElementById('syncInfoMsg').textContent = 'Syncing with GitHub...';
+      const ok = await syncFromGitHub(false);
+      document.getElementById('syncInfoMsg').textContent = ok ? 'Connected & synced ✓' : 'Failed to connect. Check repo & token permissions.';
+    }
+
+    function disconnectGitHub() {
+      localStorage.removeItem(GH_CFG_KEY);
+      ghSha = null;
+      document.getElementById('ghToken').value = '';
+      document.getElementById('syncInfoMsg').textContent = 'Disconnected. Running in Local Only mode.';
+      updateSyncChip('local', '☁ Local Only');
+      showToast('GitHub sync disconnected');
+    }
+
+    document.getElementById('myLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeUser) return;
+      const newName = document.getElementById('myDisplayName').value.trim();
+      const newUser = document.getElementById('myUsername').value.trim().toLowerCase();
+      const newPass = document.getElementById('myPassword').value;
+      const idx = db.users.findIndex(u => u.id === activeUser.id);
+      if (idx >= 0) {
+        db.users[idx] = { ...db.users[idx], name: newName, username: newUser, pass: newPass };
+        activeUser = { ...db.users[idx] };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(activeUser));
+        document.getElementById('activeUserChip').textContent = `👤 ${activeUser.name} (${activeUser.role})`;
+        render();
+        showToast('Login details updated ✓');
+        await pushToGitHub('Update user login details');
+      }
+    });
+
+    function renderTeamList() {
+      const container = document.getElementById('teamListContainer');
+      if (!container) return;
+      container.innerHTML = db.users.map(u => `
+        <div class="team-row">
+          <input class="input" id="tName_${u.id}" value="${u.name}" placeholder="Display Name" style="padding:7px 9px;font-size:12.5px;" />
+          <input class="input" id="tUser_${u.id}" value="${u.username}" placeholder="Username" style="padding:7px 9px;font-size:12.5px;" />
+          <input class="input" id="tPass_${u.id}" value="${u.pass}" placeholder="Password" style="padding:7px 9px;font-size:12.5px;" />
+          <button type="button" class="btn btn-green btn-sm" onclick="saveTeamMember('${u.id}')">Save</button>
+        </div>
+      `).join('');
+    }
+
+    async function saveTeamMember(id) {
+      const idx = db.users.findIndex(u => u.id === id);
+      if (idx < 0) return;
+      db.users[idx].name     = document.getElementById('tName_' + id).value.trim();
+      db.users[idx].username = document.getElementById('tUser_' + id).value.trim().toLowerCase();
+      db.users[idx].pass     = document.getElementById('tPass_' + id).value;
+      if (activeUser && activeUser.id === id) {
+        activeUser = { ...db.users[idx] };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(activeUser));
+        document.getElementById('activeUserChip').textContent = `👤 ${activeUser.name} (${activeUser.role})`;
+      }
+      render();
+      showToast('Team account updated ✓');
+      await pushToGitHub('Update team account');
+    }
+
+    /* =====================================================================
+       CSV EXPORT
+       ===================================================================== */
+    function exportCSV() {
+      const month = document.getElementById('monthPicker').value || currentMonthStr();
+      const monthPays = (db.payments && db.payments[month]) ? db.payments[month] : {};
+      const lines = [['Name', 'Mobile', 'Address', 'Regular Medicines', 'Refill Cycle', 'Last Visit', 'Next Refill', 'Amount', 'Status', 'Mode', 'Collected By']];
+      db.customers.forEach(c => {
+        const p = monthPays[c.id];
+        lines.push([c.name, c.mobile, c.address, c.meds, c.cycle, c.lastVisit, c.nextRefill, c.amount, p ? 'Paid' : 'Pending', p ? p.mode : '', p ? p.by : '']);
+      });
+      const csv = lines.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `maa_bankeswari_medical_${month}.csv`;
+      a.click();
+      showToast('CSV backup downloaded ✓');
+    }
+
+    /* =====================================================================
+       INIT
+       ===================================================================== */
+    (function init() {
+      const saved = sessionStorage.getItem(SESSION_KEY);
+      if (saved) {
+        try {
+          activeUser = JSON.parse(saved);
+          showApp();
+        } catch (e) {}
+      }
+    })();
+  </script>
+</body>
+</html>
